@@ -97,8 +97,13 @@ impl CoreController {
         match msg.msg_type.as_str() {
             "hello" => {
                 log::info!("Server Hello received. Starting listen mode...");
-                // 使用正确的 session_id 发送 listen 命令
-                self.send_auto_listen_command().await;
+                if self.config.auto_listen {
+                    log::info!("Auto listen enabled; opening listening session");
+                    // 使用正确的 session_id 发送 listen 命令
+                    self.send_auto_listen_command().await;
+                } else {
+                    log::info!("Auto listen disabled; waiting for session start");
+                }
             }
             "iot" => {
                 if let Some(cmd) = &msg.command {
@@ -165,7 +170,9 @@ impl CoreController {
                         if let Err(e) = self.gui_bridge.send_message(r#"{"state": 3}"#).await {
                             log::error!("Failed to send state 3 to GUI: {}", e);
                         }
-                        self.send_auto_listen_command().await;
+                        if self.config.auto_listen {
+                            self.send_auto_listen_command().await;
+                        }
                     }
                 }
 

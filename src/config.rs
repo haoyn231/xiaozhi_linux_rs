@@ -38,6 +38,10 @@ pub struct McpConfig {
     pub tools: Vec<ExternalToolConfig>,
 }
 
+fn default_true() -> bool {
+    true
+}
+
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Config {
     // 音频设备配置
@@ -72,6 +76,9 @@ pub struct Config {
 
     // 功能开关
     pub enable_tts_display: bool,
+    /// Open a listening session automatically after hello and after TTS.
+    #[serde(default = "default_true")]
+    pub auto_listen: bool,
 
     // MCP配置
     pub mcp: McpConfig,
@@ -147,6 +154,9 @@ impl Config {
             enable_tts_display: env!("ENABLE_TTS_DISPLAY")
                 .parse()
                 .map_err(|_| "Failed to parse ENABLE_TTS_DISPLAY")?,
+            auto_listen: env!("AUTO_LISTEN")
+                .parse()
+                .map_err(|_| "Failed to parse AUTO_LISTEN")?,
 
             // MCP配置
             mcp: serde_json::from_str(env!("MCP_CONFIG_JSON"))
