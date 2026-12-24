@@ -18,7 +18,6 @@ fn create_decoder(
             let decoder = OpusDecoder::new(
                 config.opus_sample_rate,
                 config.opus_channels,
-                config.decode_frame_duration_ms,
                 alsa_rate,
                 alsa_channels,
             )?;

@@ -4,21 +4,13 @@ use serde::Deserialize;
 use serde_json::json;
 
 #[derive(Debug, Deserialize)]
-pub struct ActivationResponse {
-    pub mqtt: Option<MqttConfig>,
-    pub activation: Option<ActivationInfo>,
+struct ActivationResponse {
+    activation: Option<ActivationInfo>,
 }
 
 #[derive(Debug, Deserialize)]
-pub struct MqttConfig {
-    pub endpoint: String,
-    pub client_id: String,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct ActivationInfo {
-    pub code: String,
-    pub message: String,
+struct ActivationInfo {
+    code: Option<String>,
 }
 
 pub enum ActivationResult {
@@ -69,14 +61,11 @@ pub async fn check_device_activation(config: &Config) -> ActivationResult {
         Ok(resp) => {
             if resp.status().is_success() {
                 // 解析 JSON
-                match resp.json::<serde_json::Value>().await {
-                    Ok(json) => {
-                        // 检查是否有 "activation" 字段
-                        if let Some(activation) = json.get("activation") {
-                            if let Some(code) = activation.get("code") {
-                                let code_str = code.as_str().unwrap_or("").to_string();
-                                return ActivationResult::NeedActivation(code_str);
-                            }
+                match resp.json::<ActivationResponse>().await {
+                    Ok(data) => {
+                        // 检查是否有 "activation.code" 字段
+                        if let Some(code) = data.activation.and_then(|a| a.code) {
+                            return ActivationResult::NeedActivation(code);
                         }
                         // 如果没有 activation 字段，或者字段为空，视为已激活
                         return ActivationResult::Activated;

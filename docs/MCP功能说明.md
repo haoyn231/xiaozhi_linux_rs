@@ -251,8 +251,8 @@ Background 模式的工具需要配置 `notify` 字段，决定任务完成后�
 
 ### 添加新传输协议
 
-在 `mcp_gateway.rs` 的 `ToolTransport` 枚举中新增变体，并在 `execute_inner` 中添加对应的 `match` 分支。
+在 `src/mcp_gateway/config.rs` 的 `ToolTransport` 枚举中新增变体，并在 `src/mcp_gateway/tool.rs` 的 `execute_inner` 中添加对应的 `match` 分支。
 
 ### 实现异步通知接口
 
-在 `mcp_gateway.rs` 的 `NotifyMethod` 枚举中新增变体（如 `Webhook`、`LocalSocket`），并在 Background 任务完成后的 `match` 分支中实现对应的通知逻辑。核心对话流程无需任何修改。
+在 `src/mcp_gateway/config.rs` 的 `NotifyMethod` 枚举中新增变体（如 `Webhook`、`LocalSocket`），并在 `src/mcp_gateway/tool.rs` 的 Background 任务完成后的 `match` 分支中实现对应的通知逻辑。核心对话流程无需任何修改。

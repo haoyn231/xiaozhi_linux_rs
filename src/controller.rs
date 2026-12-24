@@ -43,6 +43,7 @@ impl CoreController {
     }
 
     /// 订阅 SystemState 广播
+    #[allow(dead_code)]
     pub fn subscribe(&self) -> broadcast::Receiver<SystemState> {
         self.state_tx.subscribe()
     }
@@ -66,6 +67,7 @@ impl CoreController {
             }
             NetEvent::Disconnected => {
                 log::info!("WebSocket Disconnected");
+                self.should_mute_mic = false;
                 self.state = SystemState::NetworkError;
                 self.broadcast_state();
                 if let Err(e) = self.gui_bridge.send_message(r#"{"state": 4}"#).await {

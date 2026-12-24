@@ -1,12 +1,10 @@
 use crate::config::Config;
 use futures_util::{SinkExt, StreamExt};
-use mac_address::get_mac_address;
 use serde::Serialize;
 use serde_json::{json, Value};
 use tokio::sync::mpsc;
 use tokio_tungstenite::{connect_async, tungstenite::protocol::Message};
 use url::Url;
-use uuid::Uuid;
 use std::sync::Arc;
 use crate::mcp_gateway::McpServer;
 
@@ -91,17 +89,8 @@ impl NetLink {
 
     // 进入连接和主循环，处理WebSocket消息和发送命令
     async fn connect_and_loop(&mut self) -> anyhow::Result<()> {
-        // 如果设备ID是unknown-device，则尝试获取MAC地址作为设备ID
-        let device_id = if self.config.device_id == "unknown-device" {
-            match get_mac_address() {
-                Ok(Some(mac)) => mac.to_string().to_lowercase(), // Ensure lowercase to match typical Linux behavior 注意大小写一致，以匹配典型的Linux行为
-                _ => Uuid::new_v4().to_string(), // 如果无法获取MAC地址，则生成新的UUID
-            }
-        } else {
-            self.config.device_id.clone() // 使用配置中的设备ID
-        };
-
         // 根据配置构建WebSocket请求
+        let device_id = &self.config.device_id;
         let url = Url::parse(self.config.ws_url.as_ref())?;
         let host = url.host_str().unwrap_or("api.tenclass.net");
 
@@ -117,7 +106,7 @@ impl NetLink {
                 tokio_tungstenite::tungstenite::handshake::client::generate_key(),
             )
             .header("Authorization", format!("Bearer {}", self.config.ws_token))
-            .header("Device-Id", &device_id)
+            .header("Device-Id", device_id)
             .header("Client-Id", &self.config.client_id)
             .header("Protocol-Version", "1")
             .body(())?;

@@ -145,7 +145,6 @@ pub struct OpusDecoder {
     input_channels: u32,
     output_sample_rate: u32,
     output_channels: u32,
-    duration_ms: u32,
 }
 
 impl OpusDecoder {
@@ -153,13 +152,11 @@ impl OpusDecoder {
     ///
     /// * `input_sample_rate`  - Opus stream sample rate (e.g. 24000)
     /// * `input_channels`     - Opus stream channels (e.g. 1)
-    /// * `duration_ms`        - Expected frame duration in ms (e.g. 20)
     /// * `output_sample_rate` - ALSA playback sample rate
     /// * `output_channels`    - ALSA playback channels
     pub fn new(
         input_sample_rate: u32,
         input_channels: u32,
-        duration_ms: u32,
         output_sample_rate: u32,
         output_channels: u32,
     ) -> Result<Self> {
@@ -180,7 +177,6 @@ impl OpusDecoder {
             input_channels,
             output_sample_rate,
             output_channels,
-            duration_ms,
         })
     }
 
