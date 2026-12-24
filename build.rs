@@ -67,6 +67,7 @@ struct HelloMessage {
 #[derive(Deserialize)]
 struct Features {
     enable_tts_display: bool,
+    auto_listen: bool,
 }
 
 // 在编译时读取 config.toml 并设置环境变量
@@ -150,6 +151,10 @@ fn main() {
         "cargo:rustc-env=ENABLE_TTS_DISPLAY={}",
         config.features.enable_tts_display
     );
+    println!(
+        "cargo:rustc-env=AUTO_LISTEN={}",
+        config.features.auto_listen
+    );
 
     // MCP配置
     let mcp_json = serde_json::to_string(&config.mcp).expect("Failed to serialize mcp config");
@@ -206,6 +211,8 @@ fn build_or_probe_c_deps(target: &str) {
             config.config_option("host", Some("arm-rockchip830-linux-uclibcgnueabihf"));
         } else if target.contains("aarch64-linux-gnu") || target == "aarch64-unknown-linux-gnu" {
             config.config_option("host", Some("aarch64-linux-gnu"));
+        } else if target == "riscv64gc-unknown-linux-gnu" {
+            config.config_option("host", Some("riscv64-unknown-linux-gnu"));
         }
             
         let dst = config.build();
@@ -233,6 +240,8 @@ fn build_or_probe_c_deps(target: &str) {
             config.config_option("host", Some("arm-rockchip830-linux-uclibcgnueabihf"));
         } else if target.contains("aarch64-linux-gnu") || target == "aarch64-unknown-linux-gnu" {
             config.config_option("host", Some("aarch64-linux-gnu"));
+        } else if target == "riscv64gc-unknown-linux-gnu" {
+            config.config_option("host", Some("riscv64-unknown-linux-gnu"));
         }
         
         let dst = config.build();

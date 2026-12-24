@@ -210,6 +210,7 @@ MCP Gateway 可从配置中动态加载外部工具，适合接入系统状态�
 | `armv7-unknown-linux-gnueabihf` | GLIBC | Luckfox Lyra（RK3506） | ✅ |
 | `aarch64-unknown-linux-gnu` | GLIBC | DshanPi-A1（RK3576）、红米手机 2、N1 盒子 | ✅ |
 | `x86_64-unknown-linux-gnu` | GLIBC | Arch Linux 笔记本 | ✅ |
+| `riscv64gc-unknown-linux-gnu` | GLIBC | RISC-V 64 位设备 | 🧪 |
 | 其他 Linux 目标 | 视平台而定 | 尚未系统验证 | 🧪 |
 
 目标设备需要提供 ALSA 兼容的音频输入和输出。对于未列出的 Linux 开发板、虚拟机和发行版，理论上可以运行，但需要自行确认 C 运行库、`libasound.so.2` 和声卡驱动兼容性。
@@ -226,6 +227,7 @@ MCP Gateway 可从配置中动态加载外部工具，适合接入系统状态�
 | ARMv7 GNU | `bash scripts/armv7-unknown-linux-gnueabihf/build.sh` | [README](./scripts/armv7-unknown-linux-gnueabihf/README.md) |
 | AArch64 GNU | `bash scripts/aarch64-unknown-linux-gnu/build.sh` | [README](./scripts/aarch64-unknown-linux-gnu/README.md) |
 | x86_64 GNU | `bash scripts/x86_64-unknown-linux-gnu/build.sh` | [README](./scripts/x86_64-unknown-linux-gnu/README.md) |
+| RISC-V 64 GNU | `bash scripts/riscv64gc-unknown-linux-gnu/build.sh` | [README](./scripts/riscv64gc-unknown-linux-gnu/README.md) |
 
 以 Luckfox Pico / RV1106 为例：
 
@@ -239,6 +241,32 @@ bash scripts/armv7-unknown-linux-uclibceabihf/build.sh
 
 ```text
 target/armv7-unknown-linux-uclibceabihf/release/xiaozhi_linux_rs
+```
+
+### 自定义工具链与编译参数
+
+所有交叉编译脚本均支持通过环境变量自定义工具链和编译参数。未设置时自动下载默认工具链；设置后会验证工具链有效性，无效则报错退出。
+
+| 环境变量 | 说明 |
+| :--- | :--- |
+| `CROSS_TOOLCHAIN_DIR` | 自定义工具链根目录（需包含 `bin/<prefix>-gcc` 等） |
+| `CROSS_COMPILER_PREFIX` | 自定义编译器前缀（覆盖脚本默认值） |
+| `EXTRA_CFLAGS` | 额外 C 编译参数（追加到默认 CFLAGS） |
+| `EXTRA_RUSTFLAGS` | 额外 Rust 链接参数（追加到默认 RUSTFLAGS） |
+
+```bash
+# 示例：使用自定义 aarch64 工具链
+CROSS_TOOLCHAIN_DIR=/opt/my-aarch64-toolchain \
+  bash scripts/aarch64-unknown-linux-gnu/build.sh
+
+# 示例：为 RISC-V 指定 BSP 专有工具链和前缀
+CROSS_TOOLCHAIN_DIR=/opt/riscv-bsp-toolchain \
+CROSS_COMPILER_PREFIX=riscv64-linux-gnu \
+  bash scripts/riscv64gc-unknown-linux-gnu/build.sh
+
+# 示例：追加自定义编译参数
+EXTRA_CFLAGS="-mcpu=cortex-a53" \
+  bash scripts/aarch64-unknown-linux-gnu/build.sh
 ```
 
 也可以在 GitHub Actions 中手动运行 `Cross Compile` 工作流，选择单一目标或构建全部目标并创建 Release。

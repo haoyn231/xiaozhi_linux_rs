@@ -35,6 +35,9 @@ client_id = "unknown-client"
 # 功能开关
 [features]
 enable_tts_display = true
+# Open a listening session automatically after hello and after TTS.
+# false: connect and wait for a local `session start` command.
+auto_listen = true
 
 # Hello消息参数
 [hello_message]

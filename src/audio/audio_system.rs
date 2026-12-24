@@ -32,8 +32,6 @@ pub struct AudioConfig {
     pub opus_bitrate: i32,
     /// Frame duration for Opus encoding in ms (e.g. 60)
     pub encode_frame_duration_ms: u32,
-    /// Frame duration for Opus decoding in ms (e.g. 20)
-    pub decode_frame_duration_ms: u32,
     /// 网络下发流的编码格式: "opus", "mp3", "pcm"
     pub stream_format: String,
     /// Desired ALSA playback sample rate
@@ -55,7 +53,6 @@ impl Default for AudioConfig {
             opus_channels: 1,
             opus_bitrate: 64000,
             encode_frame_duration_ms: 60,
-            decode_frame_duration_ms: 20,
             stream_format: "opus".to_string(),
             playback_sample_rate: 48000,
             playback_channels: 2,
