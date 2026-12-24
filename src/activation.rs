@@ -53,9 +53,11 @@ pub async fn check_device_activation(config: &Config) -> ActivationResult {
     // 构造请求
     // 参考 C++ control_center.cpp 中的 headers
     // 不包含 Authorization 和 Protocol-Version
+    // The golang server requires both Device-Id and Client-Id headers.
     let response = client
         .post(http_url)
         .header("Device-Id", &config.device_id)
+        .header("Client-Id", &config.client_id)
         .header("Content-Type", "application/json")
         .header("User-Agent", "weidongshan1")
         .header("Accept-Language", "zh-CN")

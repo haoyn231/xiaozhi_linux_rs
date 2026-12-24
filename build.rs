@@ -67,6 +67,7 @@ struct HelloMessage {
 #[derive(Deserialize)]
 struct Features {
     enable_tts_display: bool,
+    auto_listen: bool,
 }
 
 // 在编译时读取 config.toml 并设置环境变量
@@ -149,6 +150,10 @@ fn main() {
     println!(
         "cargo:rustc-env=ENABLE_TTS_DISPLAY={}",
         config.features.enable_tts_display
+    );
+    println!(
+        "cargo:rustc-env=AUTO_LISTEN={}",
+        config.features.auto_listen
     );
 
     // MCP配置
